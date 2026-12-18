@@ -1,0 +1,55 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>JARVIS - Teste</title>
+<style>
+  body { background:#020b14; color:#00e5ff; font-family:Arial,sans-serif; padding:20px; text-align:center; }
+  h1 { letter-spacing:6px; text-shadow:0 0 12px #00e5ff; }
+  .item { border:1px solid #00e5ff55; border-radius:10px; padding:12px; margin:12px 0; text-align:left; }
+  .ok { color:#00ff9d; } .erro { color:#ff4d6d; }
+  button { background:#00e5ff22; color:#00e5ff; border:1px solid #00e5ff; border-radius:8px; padding:12px 20px; font-size:16px; margin-top:10px; }
+</style>
+</head>
+<body>
+<h1>J.A.R.V.I.S</h1>
+<p>Teste de compatibilidade do seu celular</p>
+
+<div class="item" id="https"></div>
+<div class="item" id="reco"></div>
+<div class="item" id="voz"></div>
+
+<button id="btn">Testar voz</button>
+
+<script>
+const $ = id => document.getElementById(id);
+function mostrar(id, ok, texto) {
+  $(id).innerHTML = '<span class="' + (ok ? 'ok' : 'erro') + '">' + (ok ? '✔ ' : '✘ ') + texto + '</span>';
+}
+
+mostrar('https', location.protocol === 'https:', 'Conexão segura (HTTPS): ' + (location.protocol === 'https:' ? 'sim' : 'não'));
+
+const Reco = window.SpeechRecognition || window.webkitSpeechRecognition;
+mostrar('reco', !!Reco, 'Reconhecimento de voz: ' + (Reco ? 'disponível' : 'NÃO disponível neste navegador'));
+
+function listarVozes() {
+  const vozes = speechSynthesis.getVoices().filter(v => v.lang.toLowerCase().startsWith('pt'));
+  if (vozes.length === 0) {
+    mostrar('voz', false, 'Nenhuma voz em português encontrada (pode demorar alguns segundos).');
+  } else {
+    $('voz').innerHTML = '<span class="ok">✔ Vozes em português:</span><br>' +
+      vozes.map(v => v.name + ' (' + v.lang + ')').join('<br>');
+  }
+}
+speechSynthesis.onvoiceschanged = listarVozes;
+listarVozes();
+
+$('btn').onclick = () => {
+  const fala = new SpeechSynthesisUtterance('Olá. Sistemas online. Eu sou o Jarvis.');
+  fala.lang = 'pt-BR';
+  speechSynthesis.speak(fala);
+};
+</script>
+</body>
+</html>
